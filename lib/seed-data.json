@@ -1,0 +1,34 @@
+[
+  {
+    "type": "embed",
+    "title": "Digital Heist #1: Breaking into the stack",
+    "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "embed_provider": "youtube",
+    "body": "First episode of the Digital Heist codevid series.",
+    "tags": ["digital-heist", "codevid"]
+  },
+  {
+    "type": "embed",
+    "title": "Quick tip: one-liner debugging",
+    "url": "https://www.tiktok.com/@scout2015/video/6718335390845095173",
+    "embed_provider": "tiktok",
+    "body": null,
+    "tags": ["tiktok", "tips"]
+  },
+  {
+    "type": "link",
+    "title": "digitaldash on GitHub",
+    "url": "https://github.com/example/digitaldash",
+    "embed_provider": null,
+    "body": "Source for this site. Next.js on Vercel with Neon Postgres.",
+    "tags": ["project"]
+  },
+  {
+    "type": "writeup",
+    "title": "Why embeds only",
+    "url": null,
+    "embed_provider": null,
+    "body": "## No media hosting\n\nDigitalDash **links out** and embeds; it never hosts video.\n\n- YouTube and TikTok embeds\n- Links to repos\n- Short write-ups",
+    "tags": ["meta"]
+  }
+]
