@@ -59,8 +59,32 @@ const taglineSchema = z.string().trim().max(160, "tagline must be at most 160 ch
 const httpsOnly = (u: URL) =>
   u.protocol === "https:" && u.hostname.length > 0 && u.username === "" && u.password === "";
 
+/**
+ * Canonical serialization of a URL that has already been validated.
+ *
+ * `URL` lowercases the scheme and host and drops the default `:443` port, which is
+ * exactly what the DB's case-sensitive `like 'https://github.com/%'` / `like 'https://%'`
+ * checks need -- a raw `HTTPS://GitHub.com/x` would otherwise pass validation here and
+ * then violate the check constraint at insert time (a 500).
+ *
+ * The one thing `URL` does that we must undo: it always serializes a bare origin as
+ * `https://host/`, so `"https://example.com"` would come back with a trailing slash it
+ * never had. Strip that final `/` only when the input did not ask for one -- i.e. the
+ * path is exactly `/` with no query or hash. Everything else keeps `URL`'s serialization.
+ */
+function canonicalUrl(raw: string): string {
+  const input = raw.trim();
+  const u = new URL(input);
+  const href = u.href;
+  if (u.pathname === "/" && u.search === "" && u.hash === "" && !input.endsWith("/")) {
+    return href.slice(0, -1);
+  }
+  return href;
+}
+
 const repoUrlSchema = z
   .string()
+  .trim()
   .max(2048, "repo_url must be an https://github.com/... URL")
   .refine((v) => {
     try {
@@ -69,10 +93,14 @@ const repoUrlSchema = z
     } catch {
       return false;
     }
-  }, "repo_url must be an https://github.com/... URL");
+  }, "repo_url must be an https://github.com/... URL")
+  // Runs only after the refine passed, so the URL parses and the canonical form is
+  // guaranteed to start with "https://github.com/".
+  .transform(canonicalUrl);
 
 const liveUrlSchema = z
   .string()
+  .trim()
   .max(2048, "live_url must be an https:// URL")
   .refine((v) => {
     try {
@@ -80,7 +108,9 @@ const liveUrlSchema = z
     } catch {
       return false;
     }
-  }, "live_url must be an https:// URL");
+  }, "live_url must be an https:// URL")
+  // Likewise guaranteed to start with "https://".
+  .transform(canonicalUrl);
 
 export const ProjectInput = z.strictObject({
   slug: slugSchema,
