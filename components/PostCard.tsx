@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Post } from "@/lib/types";
 import { EmbedPost } from "./EmbedPost";
 import { LinkCard } from "./LinkCard";
@@ -43,12 +44,12 @@ export function PostCard({ post }: { post: Post }) {
         <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tags">
           {post.tags.map((tag) => (
             <li key={tag}>
-              <a
+              <Link
                 href={`/?tag=${encodeURIComponent(tag)}`}
                 className="inline-block rounded-full bg-gray-800 px-2.5 py-0.5 text-xs text-gray-300 hover:bg-gray-700"
               >
                 #{tag}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
