@@ -17,16 +17,20 @@ const LINK_BASE =
 
 export function ProjectCard({ project }: { project: Project }) {
   const tagline = project.tagline.trim();
+  const statusLabel = STATUS_LABEL[project.status];
 
   return (
-    <article className="rounded-xl border border-gray-800 bg-gray-900/60 p-4 sm:p-5">
+    <article className="flex h-full flex-col rounded-xl border border-gray-800 bg-gray-900/60 p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="min-w-0 break-words text-lg font-semibold text-white">{project.name}</h2>
+        <span className="sr-only">Status: {statusLabel}</span>
         <span
           data-testid="status-badge"
+          aria-label={`Status: ${statusLabel}`}
+          aria-hidden="true"
           className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[project.status]}`}
         >
-          {STATUS_LABEL[project.status]}
+          {statusLabel}
         </span>
       </div>
 
@@ -34,7 +38,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <p className="mt-2 break-words text-sm text-gray-300">{tagline}</p>
       ) : null}
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-auto flex flex-wrap gap-2 pt-3">
         {project.live_url ? (
           <a
             href={project.live_url}
