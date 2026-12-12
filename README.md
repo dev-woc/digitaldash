@@ -52,3 +52,66 @@ curl -X POST https://<host>/api/posts \
 - `embed` posts need a YouTube (`watch?v=`, `youtu.be/`, `shorts/`) or TikTok
   (`tiktok.com/@user/video/<id>`) URL; `writeup` posts need `body` (markdown, ≤5000 chars).
 - `source` defaults to `"agent"`; `"jordan"` is reserved for the admin.
+
+## Projects API
+
+A directory of projects, shown at `/projects`. Storage is the `projects` table created by
+`db/migrations/002_create_projects.sql`; the deploy step applies it with `npm run db:migrate`.
+
+`GET /api/projects` is public and returns the projects ordered `live`, then `building`, then
+`paused`, and within a status by `sort_order` then `name`.
+
+```bash
+curl https://<host>/api/projects
+```
+
+```json
+[
+  {
+    "slug": "digitaldash",
+    "name": "DigitalDash",
+    "tagline": "One place for everything I ship",
+    "status": "live",
+    "repo_url": "https://github.com/example/digitaldash",
+    "live_url": "https://digitaldash.example.com",
+    "sort_order": 0,
+    "updated_at": "2026-01-01T00:00:00.000Z"
+  }
+]
+```
+
+`PUT /api/projects` upserts a batch and requires `Authorization: Bearer $AGENT_API_TOKEN`.
+It never deletes: projects missing from the body are left alone, so send only what changed.
+Unchanged rows are not rewritten, so `updated_at` stays put and repeating the same body is a
+no-op (`upserted: 0`). At most 200 projects per request; duplicate slugs are rejected.
+
+```bash
+curl -X PUT https://<host>/api/projects \
+  -H "Authorization: Bearer $AGENT_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"projects":[
+        {"slug":"digitaldash","name":"DigitalDash","tagline":"One place for everything I ship",
+         "status":"live","repo_url":"https://github.com/example/digitaldash",
+         "live_url":"https://digitaldash.example.com","sort_order":0},
+        {"slug":"side-quest","name":"Side Quest","status":"building",
+         "repo_url":"https://github.com/example/side-quest"}
+      ]}'
+```
+
+Returns `200 {"upserted":2,"projects":[...]}` with the full list after the write.
+
+`DELETE /api/projects?slug=<slug>` removes one project and also requires the bearer token.
+
+```bash
+curl -X DELETE "https://<host>/api/projects?slug=side-quest" \
+  -H "Authorization: Bearer $AGENT_API_TOKEN"
+```
+
+Field rules: `slug` is `^[a-z0-9-]+$`, ≤64 chars; `name` 1–100 chars; `tagline` ≤160 chars
+(defaults to `""`); `status` is `building` | `live` | `paused`; `repo_url` must be an
+`https://github.com/...` URL and `live_url` any `https://` URL (both accept `""`/omitted for
+none); `sort_order` is an integer from -100000 to 100000 (default `0`). Unknown keys are
+rejected.
+
+Status codes: `200` ok · `400 {"error":"invalid payload"|"invalid slug"|"invalid JSON","issues":[...]}`
+· `401 {"error":"unauthorized"}` · `404 {"error":"not found"}`.
