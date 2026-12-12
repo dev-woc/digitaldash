@@ -113,5 +113,10 @@ Field rules: `slug` is `^[a-z0-9-]+$`, ≤64 chars; `name` 1–100 chars; `tagli
 none); `sort_order` is an integer from -100000 to 100000 (default `0`). Unknown keys are
 rejected.
 
+Taglines: make each one a specific one-liner about what the project does. Never use
+placeholders like "In active development." (status is already shown by the badge). If no
+real tagline is known, send `""`, which hides the line on the card. See
+[docs/WAY-173-taglines.md](docs/WAY-173-taglines.md).
+
 Status codes: `200` ok · `400 {"error":"invalid payload"|"invalid slug"|"invalid JSON","issues":[...]}`
 · `401 {"error":"unauthorized"}` · `404 {"error":"not found"}`.
