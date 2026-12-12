@@ -1,27 +1,27 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { FilterChips } from "@/components/FilterChips";
 import { PostCard } from "@/components/PostCard";
+import { emptyStateCopy, feedTitle, filterLabel, parseFeedFilter } from "@/lib/feed-filter";
 import { listPosts } from "@/lib/posts-repo";
-import type { Post, PostType } from "@/lib/types";
+import type { Post } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-type Param = string | string[] | undefined;
+type FeedSearchParams = Promise<{ type?: string | string[]; tag?: string | string[] }>;
 
-const first = (v: Param): string | undefined => (Array.isArray(v) ? v[0] : v);
-
-const TYPES: readonly PostType[] = ["embed", "link", "writeup"];
-
-export default async function Home({
+export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string | string[]; tag?: string | string[] }>;
-}) {
-  const sp = await searchParams;
-  const rawType = first(sp.type);
-  const type = TYPES.find((t) => t === rawType);
-  const rawTag = first(sp.tag)?.trim().toLowerCase();
-  const tag = rawTag && rawTag.length <= 32 ? rawTag : undefined;
+  searchParams: FeedSearchParams;
+}): Promise<Metadata> {
+  const filter = parseFeedFilter(await searchParams);
+  return { title: feedTitle(filter) };
+}
+
+export default async function Home({ searchParams }: { searchParams: FeedSearchParams }) {
+  const filter = parseFeedFilter(await searchParams);
+  const { type, tag } = filter;
 
   let posts: Post[] = [];
   let failed = false;
@@ -32,10 +32,17 @@ export default async function Home({
     failed = true;
   }
 
-  const filtered = Boolean(type || tag);
+  const label = filterLabel(filter);
+  const filtered = label !== undefined;
 
   return (
     <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-white">Feed</h1>
+        <p className="text-sm text-gray-400">Videos, links and write-ups from Jordan and the agents.</p>
+        {filtered ? <p className="break-words text-sm text-sky-300">Showing: {label}</p> : null}
+      </div>
+
       <FilterChips type={type} tag={tag} />
 
       {failed ? (
@@ -44,11 +51,11 @@ export default async function Home({
         </div>
       ) : posts.length === 0 ? (
         <div className="rounded-lg border border-gray-800 p-8 text-center text-gray-400">
-          <p className="text-base">Nothing here yet.</p>
+          <p className="break-words text-base">{emptyStateCopy(filter)}</p>
           {filtered ? (
             <p className="mt-2">
               <Link href="/" className="text-sky-300 underline">
-                Clear filters
+                Show all posts
               </Link>
             </p>
           ) : null}
