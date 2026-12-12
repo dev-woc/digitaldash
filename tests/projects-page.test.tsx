@@ -145,6 +145,61 @@ describe("ProjectGrid", () => {
   });
 });
 
+describe("ProjectCard layout & a11y (WAY-173)", () => {
+  it("stretches cards to the row height and pins the link row to the bottom", () => {
+    const { container } = render(<ProjectGrid projects={fixtures} />);
+
+    const items = Array.from(container.querySelectorAll("li"));
+    expect(items).toHaveLength(fixtures.length);
+    for (const li of items) {
+      expect(li.classList.contains("h-full")).toBe(true);
+    }
+
+    const articles = Array.from(container.querySelectorAll("article"));
+    expect(articles).toHaveLength(fixtures.length);
+    for (const article of articles) {
+      expect(article.classList.contains("flex")).toBe(true);
+      expect(article.classList.contains("flex-col")).toBe(true);
+      expect(article.classList.contains("h-full")).toBe(true);
+
+      const linkRow = article.lastElementChild as HTMLElement;
+      expect(linkRow.tagName).toBe("DIV");
+      expect(linkRow.classList.contains("mt-auto")).toBe(true);
+      expect(linkRow.classList.contains("mt-3")).toBe(false);
+    }
+  });
+
+  it("exposes the status badge as 'Status: <label>' while keeping visible text", () => {
+    render(<ProjectGrid projects={fixtures} />);
+
+    const badges = screen.getAllByTestId("status-badge");
+    expect(badges.map((b) => b.textContent)).toEqual(["Live", "Building", "Paused"]);
+    for (const badge of badges) {
+      const label = badge.getAttribute("aria-label");
+      expect(label).toMatch(/^Status: (Live|Building|Paused)$/);
+      expect(label).toBe(`Status: ${badge.textContent}`);
+      expect(badge.getAttribute("aria-hidden")).toBe("true");
+    }
+
+    const srOnly = screen.getByText("Status: Live");
+    expect(srOnly).toBeTruthy();
+    expect(srOnly.classList.contains("sr-only")).toBe(true);
+    expect(screen.getByText("Status: Building")).toBeTruthy();
+    expect(screen.getByText("Status: Paused")).toBeTruthy();
+  });
+
+  it("still renders the link row for a card with no links", () => {
+    render(<ProjectGrid projects={[paused]} />);
+
+    const card = screen.getByRole("heading", { level: 2, name: paused.name })
+      .closest("article") as HTMLElement;
+    const linkRow = card.lastElementChild as HTMLElement;
+    expect(linkRow.tagName).toBe("DIV");
+    expect(linkRow.classList.contains("mt-auto")).toBe(true);
+    expect(linkRow.querySelectorAll("a")).toHaveLength(0);
+  });
+});
+
 describe("ProjectsPage", () => {
   it("renders cards in the order returned", async () => {
     listProjectsMock.mockResolvedValue(fixtures);

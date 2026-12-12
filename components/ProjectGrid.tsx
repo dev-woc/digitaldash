@@ -16,7 +16,7 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
   return (
     <ul className="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
       {projects.map((project) => (
-        <li key={project.slug}>
+        <li key={project.slug} className="h-full">
           <ProjectCard project={project} />
         </li>
       ))}
