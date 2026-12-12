@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const TYPES = [
   { value: undefined, label: "All" },
   { value: "embed", label: "Videos" },
@@ -21,7 +23,7 @@ export function FilterChips({ type, tag }: { type?: string; tag?: string }) {
       {TYPES.map((t) => {
         const active = t.value === type || (!t.value && !type);
         return (
-          <a
+          <Link
             key={t.label}
             href={href(t.value, tag)}
             aria-current={active ? "page" : undefined}
@@ -32,17 +34,17 @@ export function FilterChips({ type, tag }: { type?: string; tag?: string }) {
             }`}
           >
             {t.label}
-          </a>
+          </Link>
         );
       })}
       {tag ? (
-        <a
+        <Link
           href={href(type)}
           aria-label={`Remove tag filter ${tag}`}
           className={`${base} border border-sky-500 text-sky-300 hover:bg-sky-500/10`}
         >
           #{tag} <span aria-hidden="true">&nbsp;×</span>
-        </a>
+        </Link>
       ) : null}
     </nav>
   );
