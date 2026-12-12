@@ -144,6 +144,72 @@ describe("ProjectInput", () => {
         expect(r.error.issues[0].message).toBe("repo_url must be an https://github.com/... URL");
       }
     });
+
+    // The DB check is `repo_url like 'https://github.com/%'` -- case-sensitive -- so an
+    // uppercase scheme/host that passes `new URL` must still be stored in canonical form.
+    it("canonicalizes an uppercase scheme and host", () => {
+      expect(ProjectInput.parse({ ...base, repo_url: "HTTPS://GitHub.com/dev-woc/digitaldash" }).repo_url).toBe(
+        "https://github.com/dev-woc/digitaldash",
+      );
+    });
+
+    it("canonicalizes an uppercase host and drops the default :443 port", () => {
+      expect(ProjectInput.parse({ ...base, repo_url: "https://GITHUB.COM:443/dev-woc/x" }).repo_url).toBe(
+        "https://github.com/dev-woc/x",
+      );
+    });
+
+    it("trims surrounding whitespace before canonicalizing", () => {
+      expect(
+        ProjectInput.parse({ ...base, repo_url: "  HTTPS://GitHub.com/dev-woc/x  " }).repo_url,
+      ).toBe("https://github.com/dev-woc/x");
+    });
+
+    it("leaves an already-canonical repo URL byte-for-byte unchanged", () => {
+      for (const v of [
+        "https://github.com/example/my-project",
+        "https://github.com/example/my-project/tree/main?tab=readme#install",
+      ]) {
+        expect(ProjectInput.parse({ ...base, repo_url: v }).repo_url).toBe(v);
+      }
+    });
+
+    it("still rejects uppercase-scheme non-github hosts and http", () => {
+      for (const v of ["HTTP://example.com", "https://GitLab.com/x", "HTTP://GitHub.com/a/b"]) {
+        expect(ProjectInput.safeParse({ ...base, repo_url: v }).success).toBe(false);
+      }
+    });
+
+    // The migration's CHECK constraints are plain case-sensitive prefix matches:
+    //   repo_url like 'https://github.com/%'   live_url like 'https://%'
+    // Anything this schema accepts must therefore serialize into that shape, or the
+    // insert 500s. Assert the invariant directly rather than trusting each case.
+    it("only ever emits values that satisfy the DB CHECK constraints", () => {
+      const repoCases = [
+        "HTTPS://GitHub.com/dev-woc/digitaldash",
+        "https://GITHUB.COM:443/dev-woc/x",
+        "https://github.com/example/my-project",
+        "https://github.com/example/my-project/tree/main?tab=readme#install",
+        "  HTTPS://GitHub.com/dev-woc/x  ",
+      ];
+      for (const v of repoCases) {
+        const out = ProjectInput.parse({ ...base, repo_url: v }).repo_url;
+        expect(out).not.toBeNull();
+        expect(out!.startsWith("https://github.com/")).toBe(true);
+      }
+
+      const liveCases = [
+        "HTTPS://Example.COM",
+        "https://example.com/",
+        "https://EXAMPLE.com:443/A/b?q=1#f",
+        "https://sub.example.co.uk:8443/x",
+      ];
+      for (const v of liveCases) {
+        const out = ProjectInput.parse({ ...base, live_url: v }).live_url;
+        expect(out).not.toBeNull();
+        expect(out!.startsWith("https://")).toBe(true);
+      }
+    });
   });
 
   describe("live_url", () => {
@@ -173,6 +239,54 @@ describe("ProjectInput", () => {
         `https://example.com/${"a".repeat(2100)}`,
       ]) {
         expect(ProjectInput.safeParse({ ...base, live_url: v }).success).toBe(false);
+      }
+    });
+
+    // The DB check is `live_url like 'https://%'` -- case-sensitive.
+    it("canonicalizes an uppercase scheme and host", () => {
+      expect(ProjectInput.parse({ ...base, live_url: "HTTPS://Example.COM" }).live_url).toBe(
+        "https://example.com",
+      );
+    });
+
+    it("does not add a trailing slash the input did not have", () => {
+      expect(ProjectInput.parse({ ...base, live_url: "HTTPS://Example.COM" }).live_url).toBe(
+        "https://example.com",
+      );
+      expect(ProjectInput.parse({ ...base, live_url: "https://example.com" }).live_url).toBe(
+        "https://example.com",
+      );
+    });
+
+    it("keeps an explicit trailing slash", () => {
+      expect(ProjectInput.parse({ ...base, live_url: "https://example.com/" }).live_url).toBe(
+        "https://example.com/",
+      );
+      expect(ProjectInput.parse({ ...base, live_url: "HTTPS://Example.COM/" }).live_url).toBe(
+        "https://example.com/",
+      );
+    });
+
+    it("canonicalizes host case and the default port while keeping path, query and hash", () => {
+      expect(ProjectInput.parse({ ...base, live_url: "https://EXAMPLE.com:443/A/b?q=1#f" }).live_url).toBe(
+        "https://example.com/A/b?q=1#f",
+      );
+    });
+
+    it("keeps a non-default port", () => {
+      expect(ProjectInput.parse({ ...base, live_url: "https://sub.example.co.uk:8443/x" }).live_url).toBe(
+        "https://sub.example.co.uk:8443/x",
+      );
+    });
+
+    it("leaves an already-canonical live URL byte-for-byte unchanged", () => {
+      for (const v of [
+        "https://example.com",
+        "https://example.com/deep/path?q=1#frag",
+        "https://sub.example.co.uk:8443/x",
+        "https://zebra.example.com",
+      ]) {
+        expect(ProjectInput.parse({ ...base, live_url: v }).live_url).toBe(v);
       }
     });
   });

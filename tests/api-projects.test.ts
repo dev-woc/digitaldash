@@ -268,6 +268,63 @@ describe("/api/projects", () => {
       expect(slugs).toContain("zebra-live");
       expect(state.rows.size).toBe(2);
     });
+
+    // The DB's CHECK constraints are case-sensitive `like 'https://github.com/%'` /
+    // `like 'https://%'`, so a case-variant URL must reach the repo layer canonicalized
+    // rather than blowing up as a constraint violation (500).
+    it("canonicalizes uppercase scheme/host URLs before handing them to the repo", async () => {
+      const res = await PUT(
+        put(
+          {
+            projects: [
+              {
+                ...fixtureProjects[0],
+                repo_url: "HTTPS://GitHub.COM:443/Example/zebra-live",
+                live_url: "HTTPS://Zebra.Example.COM",
+              },
+            ],
+          },
+          auth,
+        ),
+      );
+      expect(res.status).toBe(200);
+      expect(upsertProjects).toHaveBeenCalledTimes(1);
+
+      const [written] = vi.mocked(upsertProjects).mock.calls[0];
+      expect(written[0].repo_url).toBe("https://github.com/Example/zebra-live");
+      expect(written[0].live_url).toBe("https://zebra.example.com");
+
+      // And the canonical form is what the store now holds.
+      const rows = await (await GET()).json();
+      expect(rows[0].repo_url).toBe("https://github.com/Example/zebra-live");
+      expect(rows[0].live_url).toBe("https://zebra.example.com");
+    });
+
+    it("accepts uppercase URLs that the DB check would otherwise reject", async () => {
+      const res = await PUT(
+        put({ projects: [{ ...fixtureProjects[1], live_url: "HTTPS://Example.COM" }] }, auth),
+      );
+      expect(res.status).toBe(200);
+      const j = await res.json();
+      expect(j.projects[0].live_url).toBe("https://example.com");
+    });
+
+    it("stays idempotent when the same uppercase body is PUT twice", async () => {
+      const upper = {
+        projects: [
+          {
+            ...fixtureProjects[0],
+            repo_url: "HTTPS://GitHub.com/example/zebra-live",
+            live_url: "HTTPS://Zebra.example.com",
+          },
+        ],
+      };
+      expect((await PUT(put(upper, auth))).status).toBe(200);
+      const second = await PUT(put(upper, auth));
+      expect(second.status).toBe(200);
+      // Canonicalization is deterministic, so the second write is a no-op.
+      expect((await second.json()).upserted).toBe(0);
+    });
   });
 
   describe("GET", () => {
