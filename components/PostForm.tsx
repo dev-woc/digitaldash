@@ -2,15 +2,9 @@
 
 import { useActionState } from "react";
 import type { Post } from "@/lib/types";
+import { toLocalInput } from "@/lib/dates";
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string> };
-
-function toLocalInput(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 
 const inputCls =
   "w-full rounded-md border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-100 placeholder:text-gray-500";
@@ -153,7 +147,7 @@ export function PostForm({
       <Field
         id="published_at"
         label="Published at"
-        hint="Optional. Defaults to now."
+        hint="Optional. Defaults to now. Enter in UTC."
         error={fe.published_at}
       >
         <input

@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { SESSION_COOKIE, verifySession } from "@/lib/admin-session";
 import { listPosts } from "@/lib/posts-repo";
 import { deletePostAction } from "./actions";
+import { formatDate } from "@/lib/dates";
+import { DeletePostForm } from "@/components/DeletePostForm";
 
 export const dynamic = "force-dynamic";
 
@@ -15,32 +17,27 @@ export default async function AdminPage() {
     <section>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-xl font-semibold">Posts</h1>
-        <a href="/admin/new" className="rounded bg-neutral-200 px-3 py-1.5 text-sm text-black">
+        <a href="/admin/new" className="rounded-md bg-sky-500 px-3 py-1.5 text-sm font-medium text-gray-950 hover:bg-sky-400">
           New post
         </a>
       </div>
       {posts.length === 0 ? (
-        <p className="text-sm text-neutral-400">No posts yet.</p>
+        <p className="text-sm text-gray-400">No posts yet.</p>
       ) : (
-        <ul className="divide-y divide-neutral-800">
+        <ul className="divide-y divide-gray-800">
           {posts.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-4 py-3">
               <div className="min-w-0">
                 <p className="truncate font-medium">{p.title}</p>
                 <p className="text-xs text-neutral-400">
-                  {p.type} · {p.source} · {new Date(p.published_at).toLocaleDateString()}
+                  {p.type} · {p.source} · {formatDate(p.published_at)}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-3 text-sm">
                 <a href={`/admin/${p.id}/edit`} className="underline">
                   Edit
                 </a>
-                <form action={deletePostAction}>
-                  <input type="hidden" name="id" value={p.id} />
-                  <button type="submit" className="text-red-500 underline">
-                    Delete
-                  </button>
-                </form>
+                <DeletePostForm action={deletePostAction} id={p.id} title={p.title} />
               </div>
             </li>
           ))}

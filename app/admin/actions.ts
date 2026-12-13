@@ -44,7 +44,7 @@ function parseForm(formData: FormData) {
   const published = get("published_at");
   let published_at: string | undefined;
   if (published) {
-    const d = new Date(published);
+    const d = new Date(published + "Z");
     published_at = Number.isNaN(d.getTime()) ? published : d.toISOString();
   }
   const parsed = PostInput.safeParse({

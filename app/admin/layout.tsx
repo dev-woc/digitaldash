@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, verifySession } from "@/lib/admin-session";
 import { logoutAction } from "./actions";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Admin · DigitalDash" };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const jar = await cookies();
@@ -13,7 +16,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between border-b border-neutral-800 pb-3">
+      <div className="mb-6 flex items-center justify-between border-b border-gray-800 pb-3">
         <a href="/admin" className="font-semibold">
           Admin
         </a>

@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { loginAction } from "../actions";
+import { SignInButton } from "@/components/SignInButton";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: "Admin login · DigitalDash" };
+}
 
 export default async function LoginPage({
   searchParams,
@@ -23,12 +29,10 @@ export default async function LoginPage({
           name="password"
           required
           autoComplete="current-password"
-          className="mt-1 w-full rounded border border-neutral-600 bg-transparent p-2"
+          className="mt-1 w-full rounded-md border border-gray-700 bg-gray-900 p-2 text-gray-100"
         />
       </label>
-      <button type="submit" className="rounded bg-neutral-200 px-4 py-2 text-sm text-black">
-        Sign in
-      </button>
+      <SignInButton />
     </form>
   );
 }
