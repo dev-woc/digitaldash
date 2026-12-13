@@ -3,23 +3,13 @@ import type { Post } from "@/lib/types";
 import { EmbedPost } from "./EmbedPost";
 import { LinkCard } from "./LinkCard";
 import { WriteupPost } from "./WriteupPost";
+import { formatDate } from "@/lib/dates";
 
 const TYPE_LABEL: Record<Post["type"], string> = {
   embed: "Video",
   link: "Link",
   writeup: "Write-up",
 };
-
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
 
 export function PostCard({ post }: { post: Post }) {
   return (
