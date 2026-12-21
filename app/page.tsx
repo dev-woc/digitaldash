@@ -54,7 +54,7 @@ export default async function Home({ searchParams }: { searchParams: FeedSearchP
           <p className="break-words text-base">{emptyStateCopy(filter)}</p>
           {filtered ? (
             <p className="mt-2">
-              <Link href="/" className="text-sky-300 underline">
+              <Link href="/" className="inline-flex min-h-11 items-center text-sky-300 underline">
                 Show all posts
               </Link>
             </p>
