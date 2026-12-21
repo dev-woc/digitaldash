@@ -6,7 +6,12 @@ import { ProjectsPutBody, slugSchema } from "@/lib/projects";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json(await listProjects());
+  try {
+    return NextResponse.json(await listProjects());
+  } catch (err) {
+    console.error("listProjects failed", err);
+    return NextResponse.json({ error: "failed to load projects" }, { status: 500 });
+  }
 }
 
 export async function PUT(req: Request) {

@@ -17,7 +17,8 @@ const LINK_BASE =
 
 export function ProjectCard({ project }: { project: Project }) {
   const tagline = project.tagline.trim();
-  const statusLabel = STATUS_LABEL[project.status];
+  const statusLabel = STATUS_LABEL[project.status] ?? "Unknown";
+  const badgeClass = STATUS_BADGE[project.status] ?? "bg-gray-800 text-gray-400";
 
   return (
     <article className="flex h-full flex-col rounded-xl border border-gray-800 bg-gray-900/60 p-4 sm:p-5">
@@ -28,7 +29,7 @@ export function ProjectCard({ project }: { project: Project }) {
           data-testid="status-badge"
           aria-label={`Status: ${statusLabel}`}
           aria-hidden="true"
-          className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[project.status]}`}
+          className={`rounded-full px-2 py-0.5 text-xs font-medium ${badgeClass}`}
         >
           {statusLabel}
         </span>
