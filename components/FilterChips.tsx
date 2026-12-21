@@ -15,7 +15,8 @@ function href(type?: string, tag?: string): string {
   return qs ? `/?${qs}` : "/";
 }
 
-const base = "inline-flex min-h-6 items-center rounded-full px-3 py-1 text-sm transition-colors";
+const base =
+  "inline-flex min-h-11 sm:min-h-8 items-center rounded-full px-3 py-1 text-sm transition-colors";
 
 export function FilterChips({ type, tag }: { type?: string; tag?: string }) {
   return (

@@ -13,7 +13,7 @@ const STATUS_BADGE: Record<ProjectStatus, string> = {
 };
 
 const LINK_BASE =
-  "inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium transition-colors";
+  "inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors";
 
 export function ProjectCard({ project }: { project: Project }) {
   const tagline = project.tagline.trim();

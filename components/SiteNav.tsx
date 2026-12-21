@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const ACTIVE =
   "text-white font-medium underline underline-offset-8 decoration-2 decoration-sky-400";
 const INACTIVE = "text-gray-300 hover:text-white";
+const LINK_BASE = "inline-flex min-h-11 items-center px-2 -mx-2";
 
 export function SiteNav() {
   const pathname = usePathname();
@@ -21,14 +22,14 @@ export function SiteNav() {
       <Link
         href="/"
         aria-current={feedActive ? "page" : undefined}
-        className={feedActive ? ACTIVE : INACTIVE}
+        className={`${LINK_BASE} ${feedActive ? ACTIVE : INACTIVE}`}
       >
         Feed
       </Link>
       <Link
         href="/projects"
         aria-current={projectsActive ? "page" : undefined}
-        className={projectsActive ? ACTIVE : INACTIVE}
+        className={`${LINK_BASE} ${projectsActive ? ACTIVE : INACTIVE}`}
       >
         Projects
       </Link>
