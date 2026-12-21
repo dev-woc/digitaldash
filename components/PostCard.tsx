@@ -36,7 +36,7 @@ export function PostCard({ post }: { post: Post }) {
             <li key={tag}>
               <Link
                 href={`/?tag=${encodeURIComponent(tag)}`}
-                className="inline-block rounded-full bg-gray-800 px-2.5 py-0.5 text-xs text-gray-300 hover:bg-gray-700"
+                className="inline-flex min-h-8 items-center rounded-full bg-gray-800 px-3 py-1 text-xs text-gray-300 hover:bg-gray-700"
               >
                 #{tag}
               </Link>
